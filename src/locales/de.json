@@ -64,9 +64,9 @@
 		"nonProfit": "Non-Profit"
 	},
 	"reportForm": {
-		"heading": "Eintrag melden",
-		"note": "Bitte gebe bei einem Änderungsvorschlag immer an, wie die neuen Daten lauten.",
-		"placeholder": "Beschreibe dein Anliegen / deine Änderungsvorschläge",
+		"heading": "Eintrag als nicht empfehlenswert melden",
+		"label": "Begründung",
+		"placeholder": "Bitte beschreibe, warum der Eintrag nicht empfehlenswert ist",
 		"categories": [
 			"Kategorie wählen",
 			"Änderung vorschlagen",

@@ -109,7 +109,7 @@
 		</div>
 
 		{#if timestamp}
-			<span class="timestamp">{timestamp}</span>
+			<time datetime={activity.timestamp}>{timestamp}</time>
 		{/if}
 	</header>
 
@@ -215,6 +215,14 @@
 			.report-type {
 				font-weight: 500;
 			}
+
+			time {
+				opacity: 0.65;
+				font-weight: 500;
+				font-size: 0.92rem;
+				margin-left: auto;
+				text-align: right;
+			}
 		}
 
 		&:has(p) header {
@@ -261,89 +269,5 @@
 				}
 			}
 		}
-	}
-
-	.icon-circle {
-		width: 32px;
-		height: 32px;
-		border-radius: 50%;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		flex-shrink: 0;
-		background-color: var(--color-background-dimmed);
-
-		:global(.lucide) {
-			stroke-width: 2.5;
-			color: var(--icon-color);
-		}
-	}
-
-	.body {
-		flex: 1;
-		display: flex;
-		flex-direction: column;
-		gap: 4px;
-	}
-
-	.header {
-		display: flex;
-		align-items: baseline;
-		gap: 10px;
-		flex-wrap: wrap;
-	}
-
-	.type {
-		font-weight: 600;
-	}
-
-	.timestamp {
-		opacity: 0.65;
-		font-weight: 500;
-		font-size: 0.92rem;
-		margin-left: auto;
-		text-align: right;
-	}
-
-	.attachments {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 6px;
-		margin-top: 4px;
-	}
-
-	.badge {
-		display: inline-flex;
-		align-items: center;
-		gap: 4px;
-		font-size: 0.78rem;
-		padding: 2px 8px;
-		border-radius: 4px;
-		background-color: var(--color-background-dimmed);
-		color: var(--color-edge);
-		text-decoration: none;
-
-		&.warn {
-			background-color: var(--color-special-warn);
-			color: var(--color-edge);
-		}
-
-		&.link {
-			color: var(--color-edge-highlight);
-			background-color: color-mix(in srgb, var(--color-edge-highlight) 10%, transparent);
-
-			&:hover {
-				text-decoration: underline;
-			}
-		}
-
-		&.muted {
-			color: var(--color-edge-dimmed);
-			font-family: monospace;
-		}
-	}
-
-	.probability {
-		font-weight: 600;
 	}
 </style>

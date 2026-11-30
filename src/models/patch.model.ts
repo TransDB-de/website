@@ -1,3 +1,17 @@
+import type { Entry } from "./entry.model";
+
+export enum EEntryPatchStatus {
+	Open = "Open",
+	Accepted = "Accepted",
+	Rejected = "Rejected"
+}
+
+export enum EEntryPatchType {
+	DirectEdit = "DirectEdit",
+	ProposedPatch = "ProposedPatch",
+	ProposedRemoval = "ProposedRemoval"
+}
+
 export interface AcceptEntryPatchRequest {
 	comment: string;
 	decisions: EntryPatchData | null;
@@ -27,23 +41,23 @@ export interface EntryPatchDataAddress {
 }
 
 export interface EntryPatchData {
-	type: FieldPatch<EEntryType> | null;
+	type: FieldPatch<string> | null;
 	name: FieldPatch<string> | null;
 	address: EntryPatchDataAddress | null;
-	contact: FieldPatch<ContactPerson | null> | null;
+	contact: FieldPatch<object> | null;
 	website: FieldPatch<string> | null;
 	email: FieldPatch<string> | null;
 	telephone: FieldPatch<string> | null;
 	accessible: FieldPatch<boolean | null> | null;
-	offers: ListPatch<EEntryOffer> | null;
-	attributes: ListPatch<EEntryAttribute> | null;
-	subject: FieldPatch<TherapistSubject | null> | null;
+	offers: ListPatch<string[]> | null;
+	attributes: ListPatch<string[]> | null;
+	subject: FieldPatch<string | null> | null;
 	specials: FieldPatch<string> | null;
 }
 
 export interface EntryPatch {
-	id: ObjectId;
-	entryId: ObjectId;
+	id: string;
+	entryId: string;
 	status: EEntryPatchStatus;
 	type: EEntryPatchType;
 	comment: string;
@@ -54,27 +68,10 @@ export interface EntryPatch {
 
 export interface EntryPatchResponse {
 	revocationToken: string;
-	patchId: ObjectId;
-}
-
-export interface PublicEntryResponse {
-	id: ObjectId;
-	type: EEntryType;
-	name: string;
-	contact: ContactPerson | null;
-	email: string | null;
-	telephone: string | null;
-	website: string | null;
-	accessible: boolean | null;
-	address: Address | null;
-	attributes: EEntryAttribute[];
-	offers: EEntryOffer[];
-	specials: string | null;
-	subject: TherapistSubject | null;
-	distance?: number | null;
+	patchId: string;
 }
 
 export interface EntryPatchDetailResponse {
 	patch: EntryPatch;
-	currentEntry: PublicEntryResponse;
+	currentEntry: Entry;
 }

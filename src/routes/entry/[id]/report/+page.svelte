@@ -1,10 +1,18 @@
 <script lang="ts">
 	import type { PageProps } from "./$types";
-	import ReportForm from "$components/forms/reportForm.svelte";
 	import { t } from "$lib/localization.svelte";
 	import PrimaryHeading from "$components/typography/PrimaryHeading.svelte";
+	import DisplayEntry from "$components/entry/DisplayEntry.svelte";
+	import type { Entry } from "$models/entry.model";
+	import ReportForm from "$components/forms/reportForm.svelte";
 
-	let { params, data }: PageProps = $props();
+	let { params }: PageProps = $props();
+
+	var entry: Entry | null = $state(null);
+
+	function loaded(e: Entry) {
+		entry = e;
+	}
 </script>
 
 <svelte:head>
@@ -14,7 +22,10 @@
 
 <div class="content">
 	<PrimaryHeading underline>{t("reportForm.heading")}</PrimaryHeading>
-	<ReportForm ReportNote={data.ReportNote} entryId={params.id} />
+
+	<DisplayEntry id={params.id} {loaded} />
+
+	<ReportForm entryId={params.id} />
 </div>
 
 <style lang="scss">

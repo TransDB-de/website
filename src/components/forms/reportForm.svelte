@@ -1,92 +1,63 @@
 <script lang="ts">
 	import Form from "$formElements/form.svelte";
-	import EntryComponent from "$components/entry/entry.svelte";
+
 	import Textarea from "$formElements/textarea.svelte";
 	import Button from "$components/elements/button.svelte";
-	import Loader from "$components/elements/loader.svelte";
-	import Select from "$formElements/select.svelte";
+
 	import { popupError, popupOk, popupWarn } from "$components/popup.svelte";
 
 	import { goto } from "$app/navigation";
 
-	import type { Entry } from "$models/entry.model";
-	import type { Component } from "svelte";
-	import { onMount } from "svelte";
 	import axios from "axios";
 	import type { Report } from "$models/report.model";
 	import { t } from "$lib/localization.svelte";
 	import { apiRequestHandler } from "$lib/apiRequestHandler";
-	import InfoWarning from "$components/typography/InfoWarning.svelte";
+	import type { EntryPatchResponse } from "$models/patch.model";
 
 	interface Props {
-		ReportNote: Component;
 		entryId: string;
 	}
 
 	const props: Props = $props();
 
-	let entry: Entry | null = $state(null);
 	let loading = $state(false);
 	let formElement: Form;
 
-	let report = $state<Report>({
-		id: props.entryId,
-		type: "",
-		message: ""
-	});
+	let message: string = $state("");
 
 	let errors: Record<string, string> = $state({});
-
-	onMount(async () => {
-		const result = await apiRequestHandler<Entry>(
-			axios.get("/entries/" + props.entryId, { captcha: true })
-		);
-
-		errors = result.handleErrors({
-			404: () => popupError(t("errors.entryNotFound")),
-			default: () => popupError(`${t("errors.unknown")}`)
-		});
-
-		if (result.success && result.data) {
-			entry = result.data;
-		}
-	});
 
 	async function submit() {
 		loading = true;
 
-		const result = await apiRequestHandler(axios.post("/report", report, { captcha: true }));
+		const result = await apiRequestHandler(
+			axios.post<EntryPatchResponse>(`/report`, { id: props.entryId, message }, { captcha: true })
+		);
 
 		loading = false;
 
 		if (result.success) {
 			formElement.reset();
+			const redirect = new URL("/reported", window.location.origin);
 			popupOk(t("reportForm.successPopup"));
-			goto("/reported");
+			goto(redirect);
 		} else {
 			errors = result.handleErrors({
 				500: () => popupError(t("errors.reportFailed")),
-				422: () => popupWarn(t("errors.checkInput")),
+				404: () => popupWarn(t("errors.entryNotFound")),
 				429: () => popupError(t("errors.tooMany")),
+				422: () => popupWarn(t("errors.checkInput")),
 				default: () => popupError(`${t("errors.unknown")}`)
 			});
 		}
 	}
 </script>
 
-{#if entry}
-	<EntryComponent {entry} />
-{:else}
-	<div class="loader-container">
-		<Loader dark />
-	</div>
-{/if}
-
 <Form onsubmit={submit} bind:this={formElement} class="report-form">
 	<Textarea
-		bind:value={report.message}
-		label={t("reportForm.placeholder")}
-		placeholder={t("reportForm.placeholder") + "..."}
+		bind:value={message}
+		label={t("remove.label")}
+		placeholder={t("remove.placeholder")}
 		required
 		minlength="5"
 		maxlength={2000}
@@ -100,16 +71,5 @@
 	@use "../../scss/content" as *;
 	:global(.report-form) {
 		margin-top: 20px;
-	}
-
-	.loader-container {
-		display: flex;
-		justify-content: center;
-		margin-bottom: 20px;
-	}
-
-	section.md {
-		display: flex;
-		flex-direction: column;
 	}
 </style>
