@@ -386,6 +386,13 @@
 			margin: 0 0 10px 0;
 			padding: 0;
 			border: 0;
+
+			&.radio-buttons {
+				display: flex;
+				flex-direction: column;
+				gap: 2px;
+				padding-left: 5px;
+			}
 		}
 
 		.text-filter {

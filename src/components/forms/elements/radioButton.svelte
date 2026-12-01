@@ -21,45 +21,76 @@
 
 <label {...rest}>
 	<input type="radio" bind:value checked={group === value} onchange={onChange} />
-	<span>
-		{#if children}{@render children()}{/if}
-	</span>
+	{#if children}{@render children()}{/if}
 </label>
 
 <style lang="scss">
 	@use "../../../scss/shadows" as *;
+	@use "../../../scss/input" as *;
+	@use "../../../scss/mixins" as *;
 
 	label {
+		position: relative;
 		display: flex;
+		align-items: center;
 		cursor: pointer;
-	}
 
-	span {
-		padding: 5px 7px 5px 7px;
-		border-left: 3px solid var(--color-rim);
-		transition: 0.1s all;
-		text-shadow: $edge-shadow-tiny;
+		padding: 4px 8px;
 
-		font-weight: 400;
-		font-size: 1em;
+		gap: 5px;
 
-		&:hover,
-		input:hover ~ & {
-			padding: 5px 2px 5px 12px;
+		font-weight: 300;
+		color: var(--color-edge);
+
+		transition:
+			0.2s ease background-color,
+			0.2s ease font-weight,
+			0.2s ease color;
+
+		&:hover {
+			background-color: var(--color-surface-bright);
+			color: var(--color-edge);
 		}
 
-		input:checked ~ & {
-			padding: 5px 2px 5px 12px;
+		border-radius: 4px;
+
+		&:has(input:checked) {
 			color: var(--color-edge-highlight);
-			border-left: 3px solid var(--color-edge-highlight);
-			text-shadow: $edge-shadow-tiny;
-			font-weight: 500;
+			font-weight: 600;
+			background-color: var(--color-surface-bright);
+
+			&::before {
+				opacity: 1 !important;
+				border-color: var(--color-surface-highlight);
+				height: calc(100% - 5px);
+			}
+		}
+
+		position: relative;
+		justify-content: flex-start;
+
+		&:before {
+			position: absolute;
+			display: inline-block;
+			width: 0;
+			height: calc(100% - 12px);
+			left: -7px;
+			border-radius: 32px;
+			border: 2px solid var(--color-rim);
+			content: "";
+			opacity: 1;
+
+			transition:
+				0.2s ease height,
+				0.2s ease opacity;
 		}
 	}
 
 	input {
-		opacity: 0;
 		position: absolute;
-		cursor: pointer;
+		width: 1px;
+		height: 1px;
+		opacity: 0;
+		pointer-events: none;
 	}
 </style>

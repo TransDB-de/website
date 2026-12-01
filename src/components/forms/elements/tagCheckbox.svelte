@@ -43,6 +43,10 @@
 		cursor: pointer;
 		font-size: 0.9em;
 
+		transition:
+			0.2s ease background-color,
+			0.2s ease color;
+
 		@include media-mobile {
 			padding: 4px 8px;
 		}
