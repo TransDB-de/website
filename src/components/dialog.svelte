@@ -1,5 +1,8 @@
 <script lang="ts">
 	import type { Snippet } from "svelte";
+	import SubHeading from "./typography/SubHeading.svelte";
+	import PrimaryHeading from "./typography/PrimaryHeading.svelte";
+	import SecondaryHeading from "./typography/SecondaryHeading.svelte";
 
 	let {
 		open = $bindable(false),
@@ -36,7 +39,7 @@
 <dialog bind:this={dialog} onclose={handleClose}>
 	<div class="modal">
 		{#if title}
-			<h2>{title}</h2>
+			<SecondaryHeading underline>{title}</SecondaryHeading>
 		{/if}
 		<form method="dialog" bind:this={form}>
 			{@render children?.()}
@@ -91,21 +94,15 @@
 		.modal {
 			display: flex;
 			flex-direction: column;
-			gap: 20px;
-			padding: 20px;
+			gap: 15px;
+			padding: 10px 15px 20px 15px;
 			border-radius: 4px;
 			background-color: var(--color-background);
 			box-shadow: $surface-shadow-soft;
-			min-width: 300px;
+			min-width: 440px;
 			max-width: 500px;
 			transform: scale(0.9);
 			transition: transform 0.2s;
-
-			h2 {
-				font-weight: 500;
-				text-align: center;
-				margin: 0;
-			}
 
 			form {
 				display: flex;

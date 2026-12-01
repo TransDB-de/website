@@ -28,7 +28,6 @@
 		for (const activity of activities) {
 			const label = activity.timestamp
 				? new Date(activity.timestamp).toLocaleDateString("de-DE", {
-						day: "2-digit",
 						month: "long",
 						year: "numeric"
 					})
