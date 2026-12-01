@@ -129,11 +129,15 @@
 			{type.name}
 		</span>
 		<Dot />
-		<span style="color: var(--color-{status.color})" title="Status">
-			<status.icon size={20} strokeWidth={2.5} />
-			{status.name}
-		</span>
-		<Dot />
+
+		{#if patch.type !== EEntryPatchType.DirectEdit}
+			<span style="color: var(--color-{status.color})" title="Status">
+				<status.icon size={20} strokeWidth={2.5} />
+				{status.name}
+			</span>
+			<Dot />
+		{/if}
+
 		<time datetime={patch.timestamp}>
 			{timestamp}
 		</time>

@@ -75,8 +75,8 @@
 <TabSelect
 	options={[
 		{ value: EEntryPatchStatusFilter.Open, label: "Offen", icon: SquareDashedPlus },
-		{ value: EEntryPatchStatusFilter.Finished, label: "Geschlossen", icon: SquareCheck },
-		{ value: null, label: "Gesamt", icon: List }
+		{ value: EEntryPatchStatusFilter.Finished, label: "Fertig", icon: SquareCheck },
+		{ value: null, label: "Alle", icon: List }
 	]}
 	bind:value={filter}
 />
