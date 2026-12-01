@@ -7,18 +7,25 @@
 		SquareArrowRightEnter,
 		SquareAsterisk,
 		SquareCheck,
-		SquareX
+		SquareDashed,
+		SquareDashedPlus,
+		SquareX,
+		User
 	} from "@lucide/svelte";
 
 	import { renderTextareaContent } from "$lib/utils";
 	import { EEntryPatchStatus, EEntryPatchType, type EntryPatch } from "$models/patch.model";
+	import { text } from "@sveltejs/kit";
+	import { usercache } from "$lib/store";
+	import Dot from "./typography/Dot.svelte";
 
 	interface Props {
 		patch: EntryPatch;
 		showEntry?: boolean;
+		showFullText?: boolean;
 	}
 
-	let { patch, showEntry }: Props = $props();
+	let { patch, showEntry, showFullText }: Props = $props();
 
 	let timestamp = $derived(
 		patch.timestamp
@@ -34,7 +41,7 @@
 
 	const statusMapping = {
 		[EEntryPatchStatus.Open]: {
-			icon: SquareAsterisk,
+			icon: SquareDashedPlus,
 			name: "Offen",
 			color: "edge-highlight"
 		},
@@ -87,7 +94,19 @@
 	//const origin = $derived.by(() => dataOriginMapping[proposal.origin]);
 	const type = $derived.by(() => typeMapping[patch.type]);
 
-	let formattedComment = $derived(renderTextareaContent(patch.comment ?? ""));
+	let formattedComment = $derived.by(() => {
+		var txt = renderTextareaContent(patch.comment ?? "");
+
+		if (txt.length > 140 && !showFullText) {
+			return txt.substring(0, 140) + "...";
+		} else {
+			return txt;
+		}
+	});
+
+	let username = $derived(
+		patch.userId && $usercache ? $usercache.find((u) => u.id === patch.userId)?.name : null
+	);
 </script>
 
 <article>
@@ -97,20 +116,34 @@
 		</p>
 	</a>
 
+	{#if showEntry && patch.entryName}
+		<a class="entry" href={`/manage/${patch.entryId}`}>
+			<FileText size={20} />
+			{patch.entryName}
+		</a>
+	{/if}
+
 	<p class="meta">
 		<span style="color: var(--color-{type.color})" title="Typ">
 			<type.icon size={20} strokeWidth={2.5} />
 			{type.name}
 		</span>
-		<span class="dot">·</span>
+		<Dot />
 		<span style="color: var(--color-{status.color})" title="Status">
 			<status.icon size={20} strokeWidth={2.5} />
 			{status.name}
 		</span>
-		<span class="dot">·</span>
+		<Dot />
 		<time datetime={patch.timestamp}>
 			{timestamp}
 		</time>
+		{#if patch.userId}
+			<Dot />
+			<span class="user">
+				<User size={20} strokeWidth={2.5} />
+				{username}
+			</span>
+		{/if}
 	</p>
 </article>
 
@@ -120,6 +153,7 @@
 	article {
 		display: flex;
 		flex-direction: column;
+		align-items: flex-start;
 		border-radius: 4px;
 		background-color: var(--color-background-bright);
 		box-shadow: $surface-shadow-soft;
@@ -129,6 +163,12 @@
 
 		p {
 			margin: 0;
+		}
+
+		a.entry {
+			gap: 5px;
+			font-weight: 500;
+			text-decoration: underline;
 		}
 
 		a {
@@ -142,7 +182,7 @@
 			}
 
 			p {
-				font-size: 1.2rem;
+				font-size: 1rem;
 				font-weight: 500;
 			}
 		}
@@ -152,7 +192,7 @@
 			gap: 7px;
 			align-items: center;
 			flex-wrap: wrap;
-			font-size: 1rem;
+			font-size: 0.9rem;
 
 			span {
 				display: flex;
@@ -161,12 +201,8 @@
 				font-weight: 500;
 			}
 
-			span.dot {
-				font-weight: 500;
-				opacity: 0.45;
-			}
-
-			time {
+			time,
+			span.user {
 				font-weight: 500;
 				opacity: 0.8;
 			}

@@ -52,6 +52,7 @@
 <div class="manage-nav">
 	<nav>
 		<NavLink {...linkOptions} exact href="/manage">Datenbank</NavLink>
+		<NavLink {...linkOptions} exact href="/manage/patches">Änderungsvorschläge</NavLink>
 		{#if $userdata?.admin}
 			<NavLink {...linkOptions} exact href="/manage/activities">Aktivitätenverlauf</NavLink>
 		{/if}

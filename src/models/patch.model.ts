@@ -6,6 +6,12 @@ export enum EEntryPatchStatus {
 	Rejected = "Rejected"
 }
 
+export enum EEntryPatchStatusFilter {
+	All = "All",
+	Open = "Open",
+	Finished = "Finished"
+}
+
 export enum EEntryPatchType {
 	DirectEdit = "DirectEdit",
 	ProposedPatch = "ProposedPatch",
@@ -64,6 +70,7 @@ export interface EntryPatch {
 	userId: string | null;
 	timestamp: string;
 	patch: EntryPatchData | null;
+	entryName?: string | null;
 }
 
 export interface EntryPatchResponse {

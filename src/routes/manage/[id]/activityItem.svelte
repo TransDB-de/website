@@ -16,6 +16,7 @@
 		MessageSquare,
 		MessageSquareQuote,
 		MessageSquareText,
+		NotebookPen,
 		Tags,
 		Trash2,
 		Undo2
@@ -24,6 +25,7 @@
 	import { t } from "$lib/localization.svelte";
 	import { usercache } from "$lib/store";
 	import Button from "$components/elements/button.svelte";
+	import Dot from "$components/typography/Dot.svelte";
 
 	interface Props {
 		activity: EntryActivity;
@@ -32,14 +34,31 @@
 
 	let { activity, showEntry }: Props = $props();
 
-	type Config = { label: string; color: string; icon: typeof FilePen };
+	type Config = {
+		label: string;
+		color: string;
+		icon: typeof FilePen;
+		related?: { url: string; text: string };
+	};
+
+	function patchRelated() {
+		return {
+			url: `/manage/${activity.entryId}/patches/${activity.relatedId}`,
+			text: "Vorschlag öffnen"
+		};
+	}
 
 	const typeConfig: Record<EntryActivityType, Config> = {
 		Submitted: { label: "Eingereicht", color: "var(--color-edge-success)", icon: FilePlus2 },
 		DuplicateDetected: { label: "Duplikat erkannt", color: "var(--color-edge-warn)", icon: Copy },
 		Approved: { label: "Freigeschaltet", color: "var(--color-edge-highlight)", icon: BadgeCheck },
 		Archived: { label: "Archiviert", color: "var(--color-edge-error)", icon: Archive },
-		Edited: { label: "Bearbeitet", color: "var(--color-edge-highlight)", icon: FilePen },
+		Edited: {
+			label: "Bearbeitet",
+			color: "var(--color-edge-highlight)",
+			icon: FilePen,
+			related: { ...patchRelated(), text: "Änderung öffnen" }
+		},
 		Blocked: { label: "Gesperrt", color: "var(--color-edge)", icon: Ban },
 		Unblocked: { label: "Entsperrt", color: "var(--color-edge-highlight)", icon: LockOpen },
 		Reported: { label: "Gemeldet", color: "var(--color-edge-warn)", icon: Flag },
@@ -49,6 +68,30 @@
 			label: "Geocodierung fehlgeschlagen",
 			color: "var(--color-edge-warn)",
 			icon: MapPinOff
+		},
+		PatchProposed: {
+			label: "Änderungsvorschlag",
+			color: "var(--color-edge-special)",
+			icon: NotebookPen,
+			related: patchRelated()
+		},
+		PatchAccepted: {
+			label: "Vorschlag angenommen",
+			color: "var(--color-edge-success)",
+			icon: NotebookPen,
+			related: patchRelated()
+		},
+		PatchDeleted: {
+			label: "Vorschlag gelöscht",
+			color: "var(--color-edge-error)",
+			icon: NotebookPen,
+			related: patchRelated()
+		},
+		PatchRejected: {
+			label: "Vorschlag abgelehnt",
+			color: "var(--color-edge-warn)",
+			icon: NotebookPen,
+			related: patchRelated()
 		}
 	};
 
@@ -58,7 +101,7 @@
 		Other: t("reportForm.categories")[3]
 	};
 
-	const { label, color, icon: Icon } = typeConfig[activity.type] ?? typeConfig.Edited;
+	const { label, color, icon: Icon, related } = typeConfig[activity.type] ?? typeConfig.Edited;
 
 	let timestamp = $derived(
 		activity.timestamp
@@ -91,88 +134,97 @@
 
 <article class="activity-item">
 	<header>
-		<div>
-			<h3 style="color: {color}">
-				<Icon size={22} />
-				{label}
-			</h3>
+		<h3 style="color: {color}">
+			<Icon size={22} />
+			{label}
+		</h3>
 
-			{#if username}
-				<span class="user">von <b>{username}</b></span>
-			{/if}
+		{#if username}
+			<span class="user">von <b>{username}</b></span>
+		{/if}
 
-			{#if activity.attachments?.ReportType}
-				<span class="report-type">
-					({reportTypeLabels[activity.attachments.ReportType]})
-				</span>
-			{/if}
-		</div>
+		{#if activity.attachments?.ReportType}
+			<span class="report-type">
+				({reportTypeLabels[activity.attachments.ReportType]})
+			</span>
+		{/if}
 
 		{#if timestamp}
 			<time datetime={activity.timestamp}>{timestamp}</time>
 		{/if}
 	</header>
 
-	{#if showEntry}
-		<p title="Der Eintrag, zu dem diese Aktivität gehört">
-			<FileText size={20} />
+	<div class="meta">
+		{#if showEntry}
+			<p title="Der Eintrag, zu dem diese Aktivität gehört">
+				<FileText size={20} />
 
-			<a
-				href={`/manage/${activity.entryId}`}
-				target="_blank"
-				rel="noopener"
-				class="local-entry-link"
-			>
-				{#if activity.entryName}
-					{activity.entryName}
-				{:else}
-					Eintrag öffnen
-				{/if}
-			</a>
-		</p>
-	{/if}
+				<a
+					href={`/manage/${activity.entryId}`}
+					target="_blank"
+					rel="noopener"
+					class="local-entry-link"
+				>
+					{#if activity.entryName}
+						{activity.entryName}
+					{:else}
+						Eintrag öffnen
+					{/if}
+				</a>
+			</p>
+		{/if}
 
-	{#if activity.attachments?.CmsTicketId}
-		<p title="Link zum CMS Ticket">
-			<Tags size={20} />
-			<a href={cmsUrl} target="_blank" rel="noopener">
-				CMS-Ticket #{activity.attachments.CmsTicketId}
-			</a>
-		</p>
-	{/if}
+		{#if related}
+			<p title="Der Datensatz, zu dem diese Aktivität gehört">
+				<Icon size={20} />
 
-	{#if activity.comment}
-		<p title="Kommentar/Grund">
-			<MessageSquareQuote size={20} />
-			<span>
-				{activity.comment}
-			</span>
-		</p>
-	{/if}
+				<a href={related.url} target="_blank" rel="noopener" class="local-entry-link">
+					{related.text}
+				</a>
+			</p>
+		{/if}
 
-	{#if activity.attachments?.PossibleDuplicate}
-		<p>
-			<ChartLine size={20} />
-			<span>
-				Wahrscheinlichkeit: &nbsp;
-				<b>{activity.attachments?.PossibleDuplicate.probability * 100}%</b>
-			</span>
-		</p>
+		{#if activity.attachments?.CmsTicketId}
+			<p title="Link zum CMS Ticket">
+				<Tags size={20} />
+				<a href={cmsUrl} target="_blank" rel="noopener">
+					CMS-Ticket #{activity.attachments.CmsTicketId}
+				</a>
+			</p>
+		{/if}
 
-		<p title="Dieser Eintrag ist ein Duplikat von der Duplikats-Grundlage">
-			<Link2 size={20} />
-			<a href={duplicateLink} target="_blank" rel="noopener"> Duplikats-Grundlage </a>
-		</p>
-	{/if}
+		{#if activity.comment}
+			<p title="Kommentar/Grund">
+				<MessageSquareQuote size={20} />
+				<span>
+					{activity.comment}
+				</span>
+			</p>
+		{/if}
 
-	{#if activity.type === "Deleted" && false}
-		<p>
-			<Button light>
-				<Undo2 />
-				Wiederherstellen
-			</Button>
-		</p>
-	{/if}
+		{#if activity.attachments?.PossibleDuplicate}
+			<p>
+				<ChartLine size={20} />
+				<span>
+					Wahrscheinlichkeit: &nbsp;
+					<b>{activity.attachments?.PossibleDuplicate.probability * 100}%</b>
+				</span>
+			</p>
+			<p title="Dieser Eintrag ist ein Duplikat von der Duplikats-Grundlage">
+				<Link2 size={20} />
+				<a href={duplicateLink} target="_blank" rel="noopener"> Duplikats-Grundlage </a>
+			</p>
+		{/if}
+
+		{#if activity.type === "Deleted" && false}
+			<p>
+				<Button light>
+					<Undo2 />
+					Wiederherstellen
+				</Button>
+			</p>
+		{/if}
+	</div>
 </article>
 
 <style lang="scss">
@@ -181,7 +233,7 @@
 	article.activity-item {
 		display: flex;
 		flex-direction: column;
-		gap: 7px;
+		gap: 10px;
 		border-radius: 4px;
 		background-color: var(--color-background-bright);
 		box-shadow: $surface-shadow-soft;
@@ -190,15 +242,8 @@
 			display: flex;
 			align-items: center;
 			gap: 0.5rem;
-			border-radius: 4px 4px 0 0;
 			padding: 7px 12px;
-
-			div {
-				display: flex;
-				gap: 0.5rem;
-				align-items: center;
-				flex-wrap: wrap;
-			}
+			flex-wrap: wrap;
 
 			h3 {
 				margin: 0;
@@ -225,8 +270,21 @@
 			}
 		}
 
+		div.meta {
+			display: flex;
+			gap: 10px 20px;
+			flex-wrap: wrap;
+			padding-left: 12px;
+			padding-right: 7px;
+			font-size: 0.9rem;
+		}
+
 		&:has(p) header {
 			border-bottom: 2px dotted var(--color-edge-light);
+		}
+
+		&:not(:has(p)) {
+			gap: 0;
 		}
 
 		p {
@@ -234,12 +292,6 @@
 			grid-template-columns: auto 1fr;
 			gap: 0.3rem;
 			margin: 0;
-			padding-left: 12px;
-			padding-right: 7px;
-
-			&:first-of-type {
-				padding-top: 0px;
-			}
 
 			&:last-of-type {
 				padding-bottom: 10px;

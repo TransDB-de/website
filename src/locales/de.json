@@ -433,6 +433,8 @@
 		"userList": "Benutzerliste"
 	},
 	"common": {
-		"loadMore": "Mehr laden"
+		"loadMore": "Mehr laden",
+		"showMore": "Mehr anzeigen",
+		"showLess": "Weniger anzeigen"
 	}
 }

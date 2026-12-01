@@ -46,7 +46,7 @@
 	{#if !loading && patchResponse}
 		<PrimaryHeading underline>Änderungsvorschlag</PrimaryHeading>
 
-		<EntryPatchElement patch={patchResponse.patch!} />
+		<EntryPatchElement patch={patchResponse.patch!} showFullText />
 
 		<SecondaryHeading underline>Datenvergleich</SecondaryHeading>
 

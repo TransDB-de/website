@@ -57,8 +57,8 @@
 		color: color-mix(in srgb, var(--color-edge) 84%, transparent);
 
 		transition:
-			0.12s ease background-color,
-			0.12s ease color;
+			0.2s ease background-color,
+			0.2s ease color;
 
 		&:hover {
 			background-color: var(--color-surface-bright);

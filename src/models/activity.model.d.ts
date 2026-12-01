@@ -9,7 +9,11 @@ export type EntryActivityType =
 	| "Reported"
 	| "Deleted"
 	| "Restored"
-	| "GeoLocationFailed";
+	| "GeoLocationFailed"
+	| "PatchProposed"
+	| "PatchAccepted"
+	| "PatchRejected"
+	| "PatchDeleted";
 
 export interface DuplicateMatchAttachment {
 	entryId: string;
@@ -26,6 +30,7 @@ export interface EntryActivityAttachments {
 export interface EntryActivity {
 	id: string;
 	entryId: string;
+	relatedId: string;
 	entryName?: string | null;
 	type: EntryActivityType;
 	timestamp?: string;
