@@ -50,7 +50,7 @@ export function requestErrorHandler(
 	return {};
 }
 
-interface ApiRequestHandlerResult<T> {
+export interface ApiRequestHandlerResult<T> {
 	success: boolean;
 	data: T | null;
 	handleErrors: (handlers: handlerFunctions) => ReturnType<typeof requestErrorHandler>;

@@ -276,6 +276,7 @@
 			flex-wrap: wrap;
 			padding-left: 12px;
 			padding-right: 7px;
+			padding-bottom: 10px;
 			font-size: 0.9rem;
 		}
 
@@ -292,11 +293,6 @@
 			grid-template-columns: auto 1fr;
 			gap: 0.3rem;
 			margin: 0;
-
-			&:last-of-type {
-				padding-bottom: 10px;
-			}
-
 			span {
 				display: inline-flex;
 			}
